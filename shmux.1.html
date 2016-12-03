@@ -1,0 +1,992 @@
+<!-- Creator     : groff version 1.22.3 -->
+<!-- CreationDate: Sat Dec  3 15:26:03 2016 -->
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta name="generator" content="groff -Thtml, see www.gnu.org">
+<meta http-equiv="Content-Type" content="text/html; charset=US-ASCII">
+<meta name="Content-Style" content="text/css">
+<style type="text/css">
+       p       { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       pre     { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       table   { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       h1      { text-align: center }
+</style>
+<title>SHMUX</title>
+
+</head>
+<body>
+
+<h1 align="center">SHMUX</h1>
+
+<a href="#NAME">NAME</a><br>
+<a href="#SYNOPSIS">SYNOPSIS</a><br>
+<a href="#DESCRIPTION">DESCRIPTION</a><br>
+<a href="#OPTIONS">OPTIONS</a><br>
+<a href="#EXIT CODES">EXIT CODES</a><br>
+<a href="#PROCESS MANAGEMENT">PROCESS MANAGEMENT</a><br>
+<a href="#INTERACTIVE MODE">INTERACTIVE MODE</a><br>
+<a href="#ENVIRONMENT VARIABLES">ENVIRONMENT VARIABLES</a><br>
+<a href="#EXIT STATUS">EXIT STATUS</a><br>
+<a href="#SEE ALSO">SEE ALSO</a><br>
+<a href="#AVAILABILITY">AVAILABILITY</a><br>
+<a href="#AUTHOR">AUTHOR</a><br>
+<a href="#BUGS">BUGS</a><br>
+
+<hr>
+
+
+<h2>NAME
+<a name="NAME"></a>
+</h2>
+
+
+<p style="margin-left:11%; margin-top: 1em">shmux - Shell
+Multiplexor</p>
+
+<h2>SYNOPSIS
+<a name="SYNOPSIS"></a>
+</h2>
+
+
+<p style="margin-left:11%; margin-top: 1em"><b>shmux</b> [
+<b>-h</b> | <b>-V</b> ]</p>
+
+<p style="margin-left:11%; margin-top: 1em"><b>shmux</b> [
+<b>-bBdFmpqQstv</b> ] [ <b>-C</b> <i>timeout</i> ] [
+<b>-M</b> <i>max</i> ] [ <b>-r</b> <i>rcmd</i> ] [ <b>-S</b>
+<i>mode</i> ] [ <b>-e</b> <i>list</i> ] [ <b>-E</b>
+<i>list</i> ] [ <b>-a</b> <i>analyzer</i> ] [ <b>-A</b>
+<i>condition</i> ] [ <b>-o</b> <i>dir</i> ] [ <b>-P</b>
+<i>timeout</i> ] [ <b>-T</b> <i>timeout</i> ] <b>-c</b>
+<i>command</i> [ - | <i>targets...</i> ]</p>
+
+<h2>DESCRIPTION
+<a name="DESCRIPTION"></a>
+</h2>
+
+
+<p style="margin-left:11%; margin-top: 1em"><b>shmux</b> is
+program for executing the same <i>command</i> on many hosts
+in parallel. For each target, a child process is spawned by
+<b>shmux</b>, and a shell on the target obtained one of the
+supported methods: <i>rsh</i>, <i>ssh</i>, or <i>sh</i>. The
+output produced by the children is received by <b>shmux</b>
+and either (optionally) output in turn to the user, and/or
+written to files for later processing. The list of
+<i>targets</i> may either be specified on the command line
+or be read from the standard input.</p>
+
+<p style="margin-left:11%; margin-top: 1em">The default
+method may be set by using the <b>-r</b> option, and may be
+overridden for any target by prefixing the target name by
+the method and a colon. Two special methods, <i>ssh1</i> and
+<i>ssh2</i> may be used to select the SSH protocol version 1
+or 2, respectively. For the <i>sh</i> method, it is up to
+the specified <i>command</i> to contact the target. In order
+for the executed <i>command</i> to know which target it is
+being invoked for, the <i>SHMUX_TARGET</i> environment
+variable is set by <b>shmux</b>.</p>
+
+<p style="margin-left:11%; margin-top: 1em">Before
+executing the specified <i>command</i>, <b>shmux</b> will
+optionally ping each target to ensure that it can be
+reached, and/or run a dummy test <i>command</i> to make sure
+that the target not only is alive, but that it is possible
+to cleanly execute a command on it. Both these tests are
+typically run with a fairly short timeout to quickly dismiss
+unavailable targets rather than waiting for the standard
+(longer) network timeout.</p>
+
+<p style="margin-left:11%; margin-top: 1em">After executing
+the specified <i>command</i>, <b>shmux</b> will optionally
+process the output or run a user specified command to
+determine whether the <i>command</i> was successful or
+resulted in an error. Optionally, the <i>command</i> output
+is suppressed for successful targets.</p>
+
+<p style="margin-left:11%; margin-top: 1em">Finally
+<b>shmux</b> will print out a summary of the results and
+list targets with errors.</p>
+
+<h2>OPTIONS
+<a name="OPTIONS"></a>
+</h2>
+
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="3%">
+
+
+<p style="margin-top: 1em"><b>-h</b></p></td>
+<td width="8%"></td>
+<td width="49%">
+
+
+<p style="margin-top: 1em">Display a brief help
+message.</p> </td>
+<td width="29%">
+</td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="3%">
+
+
+<p><b>-V</b></p></td>
+<td width="8%"></td>
+<td width="49%">
+
+
+<p>Display the version information.</p></td>
+<td width="29%">
+</td></tr>
+</table>
+
+<p style="margin-left:11%;"><b>-c</b> <i>command</i></p>
+
+<p style="margin-left:22%;">Specify the <i>command</i> to
+execute on targets.</p>
+
+<p style="margin-left:11%;"><b>-C</b> <i>timeout</i></p>
+
+<p style="margin-left:22%;">Specify a timeout for the
+command being executed on targets. This should be a number
+followed by a time unit. The following are valid time units:
+s(econds), m(inutes), h(our), d(ays), w(eeks). See the
+<i>PROCESS MANAGEMENT</i> section for details on how this is
+handled.</p>
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p><b>-M</b> <i>max</i></p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>Defines the maximum number of spawned processes. While
+there is no real (or hard coded) limitation for this, the
+system resources are typically bounded and this affects
+<b>shmux</b> in turn. The most critical resource is the
+maximum number of open files a process may have. But one
+should also consider the load imposed on the system by the
+creation of a (potentially) large number of processes.</p></td></tr>
+</table>
+
+<p style="margin-left:11%;"><b>-r</b> <i>rcmd</i></p>
+
+<p style="margin-left:22%;">Defines the default method used
+to run a shell on targets.</p>
+
+<p style="margin-left:11%;"><b>-S</b> <i>mode</i></p>
+
+<p style="margin-left:22%;">This options defines the
+strategy used by <b>shmux</b> when spawning children to run
+the <i>command</i> on targets. If the <i>mode</i> is set to
+&quot;all&quot;, then processes will be spawned as fast as
+possible. When set to &quot;check&quot;, processes will be
+spawned as long as <i>command</i>s succeed. Finally, the
+default <i>mode</i>, &quot;one&quot;, is to spawn only one
+process at first, and wait for it to succeed, at which point
+<b>shmux</b> will switch to the &quot;check&quot; mode. In
+the &quot;one&quot; or &quot;check&quot; modes, when the
+<i>command</i> fails on a target, <b>shmux</b> will stop
+spawning new processes.</p>
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="3%">
+
+
+<p><b>-F</b></p></td>
+<td width="8%"></td>
+<td width="78%">
+
+
+<p>When using either the &quot;one&quot; or
+&quot;check&quot; spawn modes (see <b>-S</b>), <b>shmux</b>
+will stop spawning new processes if the <i>command</i> fails
+on a target. By default, <b>shmux</b> then waits for user
+input if available, but reverts to spawning processes if
+such input cannot be obtained (because the interactive mode
+is disabled, either via <b>-B</b> or lack of a terminal).
+Using the <b>-F</b> option changes this behaviour to force
+<b>shmux</b> to quit once all existing processes have
+terminated after such a failure.</p></td></tr>
+</table>
+
+<p style="margin-left:11%;"><b>-e</b> <i>list</i></p>
+
+<p style="margin-left:22%;">Defines which <i>command</i>
+exit codes should be considered errors and reported as such.
+The <i>list</i> should be a comma separated list of ranges
+of the form &quot;x&quot;, &quot;x-y&quot;, &quot;x-&quot;
+or &quot;-y&quot; where &quot;x&quot; and &quot;y&quot; are
+numbers between 0 and 255.</p>
+
+<p style="margin-left:11%;"><b>-E</b> <i>list</i></p>
+
+<p style="margin-left:22%;">Defines which <i>command</i>
+exit codes should always be output to the screen. Codes that
+are considered errors (see the <b>-e</b> option) are always
+shown, but by default, other exit codes are only shown if
+the <b>-v</b> option is specified. This allows more
+flexibility.</p>
+
+<p style="margin-left:11%;"><b>-a</b> <i>analyzer</i></p>
+
+<p style="margin-left:22%;">Defines how output should be
+analyzed by <b>shmux</b> after the <i>command</i> completes
+on a target. By default, nothing is done. Valid options are:
+<i>lnregex</i>, <i>lnpcre</i>, <i>regex</i>, <i>pcre</i> and
+<i>run</i>. This option requires <b>-o</b> to be used as
+well.</p>
+
+<p style="margin-left:11%;"><b>-A</b> <i>condition</i></p>
+
+<p style="margin-left:22%;">When the <b>-a</b> option is
+used, it is also necessary to configure the chosen
+analyzer.</p>
+
+<p style="margin-left:22%; margin-top: 1em">For line based
+regular expressions (<i>lnregex</i> and <i>lnpcre</i>), the
+<b>-A</b> option should be specified twice: once for the
+standard output and once for the standard error output. In
+both cases, the argument should be the name of a file
+containing a list of regular expressions, one per line. Each
+regular expression must be prefixed by the character
+&rsquo;=&rsquo; or &rsquo;!&rsquo;. The output of the
+<i>command</i> is analyzed line per line by checking whether
+it matches any of the specified regular expressions. If the
+first matching regular expression is prefixed by
+&rsquo;=&rsquo;, then the <i>command</i> is considered to be
+successful (so far). Any other result (e.g. no match, or a
+match prefixed by &rsquo;!&rsquo;) indicates an error
+condition. The default is to consider standard output
+normal, and standard error output indicative of an
+error.</p>
+
+<p style="margin-left:22%; margin-top: 1em">For other
+regular expressions (<i>regex</i> and <i>pcre</i>), the
+<b>-A</b> option should be specified twice: once for the
+standard output and once for the standard error output. This
+option allows defining the expression to be applied to the
+output. If the <i>condition</i> starts with the character
+&rsquo;=&rsquo; then a match indicates that the
+<i>command</i> completed without error. If the
+<i>condition</i> starts with the character &rsquo;!&rsquo;
+then a failure to match indicates that the <i>command</i>
+completed without error. The second character of the
+condition should either be &rsquo;=&rsquo; if the regular
+expression follows or &rsquo;&lt;&rsquo; if the regular
+expression should be read from the file which name follows.
+(The &rsquo;=&rsquo; characters may be omitted.) A
+<i>condition</i> must be specified for the standard output,
+but is optional for standard error output. The default for
+the latter is to consider any output as indicative of an
+error.</p>
+
+<p style="margin-left:22%; margin-top: 1em">For the
+<i>run</i> analyzer, the <b>-A</b> must be specified at
+least once with the name of a program to run, and optionally
+a second time to specify a timeout which defaults to 15
+seconds if unset. This timeout is implemented using alarm(3)
+and will not otherwise be enforced by <b>shmux</b>. The
+program will be called after a <i>command</i> completes on a
+target unless the <i>command</i> exit code is considered an
+error (see <b>-e</b>) with two arguments: the target name
+and the directory specified with the <b>-o</b> option. The
+output of the program will always be shown to the user. Exit
+codes other than 0 indicate that the <i>command</i> failed
+for the particular target.</p>
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p><b>-o</b> <i>dir</i></p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>If specified, <b>shmux</b> will place the output and
+(for normal terminations) the exit code of the executed
+commands in files under this directory. For each target, the
+files will be named after the target name so as to make it
+easy to identify. The files must not already exist, so it is
+recommended that the directory be empty. This also means
+that each target must be unique. The directory will be
+created if it does not already exist.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p><b>-p</b></p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>Ping targets to verify they are alive before doing
+anything. The target names must be unique or bad things will
+happen.</p> </td></tr>
+</table>
+
+<p style="margin-left:11%;"><b>-P</b> <i>timeout</i></p>
+
+<p style="margin-left:22%;">Defines the initial target ping
+timeout in milliseconds, see <i>fping(8)</i>. (Implies
+<b>-p</b>.)</p>
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="3%">
+
+
+<p><b>-t</b></p></td>
+<td width="8%"></td>
+<td width="78%">
+
+
+<p>Before executing the specified <i>command</i> for a
+target, send a simple &quot;echo&quot; test and verify that
+the output is correct. This step goes beyond the simple ping
+test as it verifies that it is possible to get a shell on
+the target. If this option is specified twice (or once when
+<b>-T</b> is used), output for failed tests will be
+displayed to help the user understand what went wrong.</p></td></tr>
+</table>
+
+<p style="margin-left:11%;"><b>-T</b> <i>timeout</i></p>
+
+<p style="margin-left:22%;">Defines the test timeout in
+seconds. (Implies <b>-t</b>.)</p>
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="3%">
+
+
+<p><b>-m</b></p></td>
+<td width="8%"></td>
+<td width="78%">
+
+
+<p>By default the output is displayed as soon as it is
+received. For multi-line outputs, this will typically result
+in output from several targets being mixed. This option may
+be used to keep each target output separate.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="3%">
+
+
+<p><b>-b</b></p></td>
+<td width="8%"></td>
+<td width="78%">
+
+
+<p>Show the bare output from the executed commands instead
+of prefixing each line by the corresponding target name.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="3%">
+
+
+<p><b>-B</b></p></td>
+<td width="8%"></td>
+<td width="78%">
+
+
+<p>Enables batch mode which forcefully disables the
+interactive mode, ignoring input from the terminal. See also
+<b>-s</b> and <b>-F</b>.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="3%">
+
+
+<p><b>-s</b></p></td>
+<td width="8%"></td>
+<td width="78%">
+
+
+<p>Suppress the progress status line. See also
+<b>-B</b>.</p> </td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="3%">
+
+
+<p><b>-q</b></p></td>
+<td width="8%"></td>
+<td width="78%">
+
+
+<p>Used once, this will suppress the output from successful
+targets (as defined by the use of options options <b>-e</b>,
+<b>-a</b> and <b>-A</b>. If using the <i>run</i> analyzer,
+the output of all targets is suppressed. Note that using
+this option effectively implies <b>-m</b> in most cases as
+failure is ultimately determined upon completion of the
+<i>command</i>. (Only the <i>lnregex</i> and <i>lnpcre</i>
+analyzers are able to determine errors while the
+<i>command</i> is running.) When specified twice, this
+option allows to completely suppress output from the
+<i>command</i> run on targets. This also changes the default
+spawn stategy to &quot;all&quot;. Using this option (once or
+twice) requires using <b>-o</b>.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="3%">
+
+
+<p><b>-Q</b></p></td>
+<td width="8%"></td>
+<td width="78%">
+
+
+<p>Suppress the final summary of results.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="3%">
+
+
+<p><b>-v</b></p></td>
+<td width="8%"></td>
+<td width="78%">
+
+
+<p>Display internal status messages.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="3%">
+
+
+<p><b>-D</b></p></td>
+<td width="8%"></td>
+<td width="78%">
+
+
+<p>Display internal debug messages.</p></td></tr>
+</table>
+
+<h2>EXIT CODES
+<a name="EXIT CODES"></a>
+</h2>
+
+
+<p style="margin-left:11%; margin-top: 1em"><b>shmux</b>
+will optionally report the exit code of <i>the command it
+runs</i> for each target. For the <i>sh</i> command, this
+will be the same as the <i>command</i> itself, but this is
+the exception. For other methods, the exit code reported by
+<b>shmux</b> really is the code returned by the program used
+to spawn <i>command</i> for that method.</p>
+
+<p style="margin-left:11%; margin-top: 1em">In particular,
+<i>rsh</i> typically only returns either 0 or 1 while
+different implementations of <i>ssh</i> have different
+behaviours which may include returning the actual exit code
+of the remotely executed command or not.</p>
+
+<h2>PROCESS MANAGEMENT
+<a name="PROCESS MANAGEMENT"></a>
+</h2>
+
+
+<p style="margin-left:11%; margin-top: 1em">Children
+processes spawned by <b>shmux</b> are made process group
+leaders (using setpgid(2)) in order to group all of their
+descendants in a single process group which allows to easily
+send signals to all of these processes. This is especially
+useful for the <i>sh</i> method which can generate many
+processes locally, but has no effect on remote
+processes.</p>
+
+<p style="margin-left:11%; margin-top: 1em"><b>shmux</b>
+uses pipe(2) to capture the output generated by its children
+(even when this output is redirected to a file with
+<b>-o</b>) and will read from these until they are closed
+(by the child as well as its descendants, if any). Once
+there is nothing left to read, <b>shmux</b> will wait for
+the child and its descendants to terminate before
+considering that particular target done with.</p>
+
+<p style="margin-left:11%; margin-top: 1em">The timeout is
+implemented by using alarm(3) which (unless canceled or
+intercepted) will terminate the child process upon receipt
+but is not inherited by descendants of that process. For
+that reason, <b>shmux</b> will send a SIGALRM signal to the
+child&rsquo;s process group when the child itself terminates
+upon such signal.</p>
+
+<p style="margin-left:11%; margin-top: 1em">After the
+scheduled SIGALRM time, <b>shmux</b> will wait an additional
+5 seconds for all of the processes in the group to terminate
+to give the child a chance to handle the timeout more
+gracefully if desired. It will then send a SIGTERM signal to
+the child&rsquo;s process group. After another 5 seconds, if
+any process is still alive in the group, a final SIGKILL
+signal is sent to the process group.</p>
+
+<p style="margin-left:11%; margin-top: 1em">Note that only
+commands which terminate because of an ALRM signal or
+because of a TERM or KILL signal after such signal has been
+issued by <b>shmux</b> will be reported as having timed out
+in the final summary report produced by <b>shmux</b> upon
+exiting. This is not as accurate as it should be.</p>
+
+<h2>INTERACTIVE MODE
+<a name="INTERACTIVE MODE"></a>
+</h2>
+
+
+<p style="margin-left:11%; margin-top: 1em">By default,
+<b>shmux</b> offers a minimal &quot;interactive mode&quot;
+while running: it reads commands from the terminal and acts
+upon them accordingly. This can be disabled using the
+<b>-B</b> option. The following commands are currently
+recognized:</p>
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p style="margin-top: 1em"><b>q</b></p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p style="margin-top: 1em">Prevent <b>shmux</b> from
+spawning any more children, wen for active children to
+complete, and then quit.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p><b>Q</b></p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>Quit immediately (e.g. abort), not waiting for any
+active children to terminate. This isn&rsquo;t recommended
+as children may be left running unattended. A better
+alternative is to press control-C which will be received by
+<b>shmux</b> and all running children. These will typically
+abort, and <b>shmux</b> terminate in a cleaner fashion.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p>space</p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>Initiate a pause, this prevents <b>shmux</b> from
+spawning any more children to do its work. The following
+three commands may be used to resume work.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p>1</p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>This is equivalent to specifying &quot;<b>-S</b>
+<i>more</i>&quot; on the command line, but may be used at
+any time.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p>return</p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>This is equivalent to specifying &quot;<b>-S</b>
+<i>check</i>&quot; on the command line, but may be used at
+any time.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p>+</p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>This is equivalent to specifying &quot;<b>-S</b>
+<i>all</i>&quot; on the command line, but may be used at any
+time.</p> </td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p>F</p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>This toggles the failure mode for the &quot;one&quot;
+and &quot;check&quot; spawn modes (see <b>-S</b>) between
+&quot;pause&quot; and &quot;quit&quot; (see <b>-F</b>).</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p><b>p</b></p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>Display the list of pending targets.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p><b>r</b></p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>Display the list of targets for which a children process
+is currently running.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p><b>f</b></p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>Display the list of targets for which <b>shmux</b>
+failed to run the <i>command</i>.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p><b>e</b></p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>Display the list of targets for which the <i>command</i>
+completed with error(s).</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p><b>s</b></p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>Display the list of targets for which the <i>command</i>
+completed successfully.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p><b>a</b></p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>Display the list of all targets with their status.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p><b>k</b></p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>Allows sending a signal to a target.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p><b>v</b></p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>Toggles whether internal messages are displayed or
+not.</p> </td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="9%">
+
+
+<p><b>D</b></p></td>
+<td width="2%"></td>
+<td width="78%">
+
+
+<p>Toggles whether debug messages are displayed or not.</p></td></tr>
+</table>
+
+<h2>ENVIRONMENT VARIABLES
+<a name="ENVIRONMENT VARIABLES"></a>
+</h2>
+
+
+<p style="margin-left:11%; margin-top: 1em"><b>shmux</b>
+will use the following environment variables if set: <br>
+SHMUX_MAX</p>
+
+<p style="margin-left:22%;">Specifies the maximum number of
+processes to spawn simultaneously. If the <b>-M</b> option
+is specified, it overrides this variable.</p>
+
+<p style="margin-left:11%;">SHMUX_RCMD</p>
+
+<p style="margin-left:22%;">Specifies the default command
+used to run a shell on targets. If the <b>-r</b> option is
+specified, it overrides this variable.</p>
+
+<p style="margin-left:11%;">SHMUX_SH</p>
+
+<p style="margin-left:22%;">Specify the shell to use for
+targets using the <i>sh</i> method. (Default is
+&quot;/bin/sh&quot;.)</p>
+
+<p style="margin-left:11%;">SHMUX_RSH</p>
+
+<p style="margin-left:22%;">Specify an alternative command
+to &quot;rsh&quot; to use for targets using the <i>rsh</i>
+method.</p>
+
+<p style="margin-left:11%;">SHMUX_SSH, SHMUX_SSH1,
+SHMUX_SSH2</p>
+
+<p style="margin-left:22%;">Specify an alternative command
+to &quot;ssh&quot; to use for targets using the <i>ssh</i>,
+<i>ssh1</i> and <i>ssh2</i> method (respectively). The
+variable <i>SHMUX_SSH</i> is used for all methods, but
+superseded by the other specific variables.</p>
+
+<p style="margin-left:11%;">SHMUX_SSH_OPTS,
+SHMUX_SSH1_OPTS, SHMUX_SSH2_OPTS</p>
+
+<p style="margin-left:22%;">The variables may be used to
+specify replace the default &quot;-xa&quot; options passed
+to &quot;ssh&quot;, &quot;ssh1&quot; and &quot;ssh2&quot;
+(respectively). The variable <i>SHMUX_SSH_OPTS</i> is used
+for all methods, but superseded by the other specific
+variables.</p>
+
+<p style="margin-left:22%; margin-top: 1em">Multiple
+arguments may be supplied, using white-space characters to
+separate them from each other. You can use single- and/or
+double-quotes to preserve white-spaces in an argument (but
+not backslashes). Note that doubling a single-quote inside a
+single-quoted string gives you a single-quote; likewise for
+double-quotes (though you need to pay attention to which
+quotes your shell is parsing and which quotes <b>shmux</b>
+is parsing).</p>
+
+<p style="margin-left:11%;">SHMUX_SPAWNMODE</p>
+
+<p style="margin-left:22%;">Specifies the default spawn
+mode. If the <b>-S</b> option is specified, it overrides
+this variable.</p>
+
+<p style="margin-left:11%;">SHMUX_ERRORCODES</p>
+
+<p style="margin-left:22%;">Specifies the default list of
+exit codes to be considered errors. If the <b>-e</b> option
+is specified, it overrides this variable.</p>
+
+<p style="margin-left:11%;">SHMUX_SHOWCODES</p>
+
+<p style="margin-left:22%;">Specifies the default list of
+exit codes to be always display. If the <b>-E</b> option is
+specified, it overrides this variable.</p>
+
+<h2>EXIT STATUS
+<a name="EXIT STATUS"></a>
+</h2>
+
+
+<p style="margin-left:11%; margin-top: 1em">The following
+exit values are returned:</p>
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="1%">
+
+
+<p>0</p></td>
+<td width="10%"></td>
+<td width="78%">
+
+
+<p>indicates that <b>shmux</b> was able to complete its
+work. However, this does not mean that all targets
+successfully ran the <i>command</i>, nor that <b>shmux</b>
+ran without any error.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="1%">
+
+
+<p>1</p></td>
+<td width="10%"></td>
+<td width="78%">
+
+
+<p>indicates <b>shmux</b> was cleanly interrupted before it
+could finish its work.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="1%">
+
+
+<p>2</p></td>
+<td width="10%"></td>
+<td width="78%">
+
+
+<p>indicates <b>shmux</b> aborted upon user request,
+possibly leaving some children running.</p></td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="1%">
+
+
+<p>3</p></td>
+<td width="10%"></td>
+<td width="78%">
+
+
+<p>indicates <b>shmux</b> encountered a fatal error which
+caused it to abort, possibly leaving some children
+running.</p> </td></tr>
+<tr valign="top" align="left">
+<td width="11%"></td>
+<td width="1%">
+
+
+<p>4</p></td>
+<td width="10%"></td>
+<td width="78%">
+
+
+<p>indicates a syntax error or a fatal error which caused
+<b>shmux</b> to abort before it could spawn any
+children.</p> </td></tr>
+</table>
+
+<h2>SEE ALSO
+<a name="SEE ALSO"></a>
+</h2>
+
+
+
+<p style="margin-left:11%; margin-top: 1em"><i>fping</i>(8),
+<i>sh</i>(1), <i>rsh</i>(1), <i>ssh</i>(1), <i>regex</i>(3),
+<i>pcre</i>(3).</p>
+
+<h2>AVAILABILITY
+<a name="AVAILABILITY"></a>
+</h2>
+
+
+<p style="margin-left:11%; margin-top: 1em">The latest
+official release of <b>shmux</b> is available on GitHub at
+http://github.com/shmux.</p>
+
+<h2>AUTHOR
+<a name="AUTHOR"></a>
+</h2>
+
+
+<p style="margin-left:11%; margin-top: 1em">Christophe Kalt
+&lt;ck@taranis.org&gt;</p>
+
+<h2>BUGS
+<a name="BUGS"></a>
+</h2>
+
+
+<p style="margin-left:11%; margin-top: 1em">All <i>rsh</i>
+and some <i>ssh</i> implementations effectively achieve user
+authentication by using privileged ports. Since there are
+only 1024 such ports, there is an obvious limitation on how
+many connections may be open using these programs. To make
+matters worse such ports may be held for four minutes (by
+default) as per the TCP specification. When using
+<b>shmux</b>, one can very quickly run out of privileged
+ports, at which point failures will start happening.</p>
+
+<p style="margin-left:11%; margin-top: 1em">All <i>rsh</i>
+and <i>ssh</i> implementations fail to accurately return the
+remote command exit code to the caller. Typically,
+<i>rsh</i> will simply not bother to return this exit code,
+and <i>ssh</i> will try its best but is limited by the fact
+it also tries to return an error code for SSH related
+errors. In either case, this may pose problems when using
+<b>-e</b>.</p>
+
+<p style="margin-left:11%; margin-top: 1em">Under Cygwin,
+child processes do not inherit alarm(3) settings from the
+parent disabling this simple timeout enforcement system used
+by <b>shmux</b>.</p>
+
+<p style="margin-left:11%; margin-top: 1em">Some shells
+will ignore SIGALRM, others die upon its receipt (regardless
+of any trap). Again, this will affect the simple timeout
+enforcement system used by <b>shmux</b>.</p>
+
+<p style="margin-left:11%; margin-top: 1em">For bug
+reports, create an issue at
+https://github.com/shmux/shmux/issues, or send an email to
+shmux-bugs@taranis.org.</p>
+<hr>
+</body>
+</html>
